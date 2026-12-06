@@ -2,6 +2,12 @@
 
 All notable changes to `cleaniquecoders/laravel-mcp-kit` will be documented in this file.
 
+## 1.3.1 - 2026-12-06
+
+### Fixed
+
+- `search_logs`, `tail_logs` and `export_logs` skip log files the app cannot read. A file another process owns, such as php-fpm's slow log, made `search_logs` without a `file` fail with a permission error (bd6f781).
+
 ## 1.3.0 - 2026-11-03
 
 Dependency refresh. Adds support for **laravel/mcp 1.x** while keeping 0.9 support, so nothing breaks for existing installs.

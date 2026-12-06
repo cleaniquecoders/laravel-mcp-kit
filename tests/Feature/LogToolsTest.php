@@ -88,3 +88,21 @@ it('blocks a view-logs user from exporting (export needs its own ability)', func
         ->tool(ExportLogsTool::class, ['level' => 'error'])
         ->assertHasErrors();
 });
+
+it('skips a log file it cannot read instead of failing the search', function () {
+    $locked = $this->logDir.'/php-fpm-slow.log';
+    File::put($locked, "[2026-06-19 10:03:00] testing.ERROR: unreadable timeout\n");
+    chmod($locked, 0000);
+
+    if (is_readable($locked)) {
+        $this->markTestSkipped('Running as a user that can read any file.');
+    }
+
+    TaskServer::actingAs(granted(['view-logs']))
+        ->tool(SearchLogsTool::class, ['query' => 'timeout'])
+        ->assertOk()
+        ->assertSee('payment gateway timeout')
+        ->assertDontSee('php-fpm-slow.log');
+
+    chmod($locked, 0644);
+});

@@ -41,7 +41,8 @@ trait InteractsWithLogs
             return [];
         }
 
-        $files = glob($directory.'/*.log') ?: [];
+        // A log another process owns (php-fpm's slow log) is not ours to read.
+        $files = array_values(array_filter(glob($directory.'/*.log') ?: [], 'is_readable'));
 
         usort($files, fn (string $a, string $b): int => filemtime($b) <=> filemtime($a));
 

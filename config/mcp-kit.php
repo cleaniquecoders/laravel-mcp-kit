@@ -101,7 +101,42 @@ return [
             // aliases it to the authorization-server metadata so hosts don't
             // need a reverse-proxy redirect. Turn off if your edge serves it.
             'openid_configuration' => (bool) env('MCP_KIT_OAUTH_OPENID_CONFIG', true),
+
+            // Clients that want a refresh token ask for the `offline_access`
+            // scope (ChatGPT does). Passport refuses unknown scopes with
+            // invalid_scope, so with this on (default) the kit registers it
+            // next to laravel/mcp's `mcp:use` and lists both in the discovery
+            // documents' scopes_supported. Passport issues the refresh token
+            // either way; this only stops the request being refused.
+            'offline_access' => (bool) env('MCP_KIT_OAUTH_OFFLINE_ACCESS', true),
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Server identity
+    |--------------------------------------------------------------------------
+    |
+    | What a connector (Claude, ChatGPT, ...) shows a person once connected:
+    | the serverInfo title, description, website and logo in the MCP
+    | `initialize` response. null means "work it out from the app":
+    |
+    |   title       => config('app.name')
+    |   website_url => config('app.url')
+    |   icons       => whichever of public/app-icon-512.png,
+    |                  public/apple-touch-icon.png and public/favicon.svg
+    |                  exist, PNGs first (some hosts cannot draw SVG)
+    |
+    | Icons may be a list of ['src' => ..., 'mimeType' => ..., 'sizes' => [..]].
+    | A relative src becomes an absolute asset() URL, as a host needs.
+    |
+    */
+
+    'server' => [
+        'title' => env('MCP_KIT_SERVER_TITLE'),
+        'description' => env('MCP_KIT_SERVER_DESCRIPTION'),
+        'website_url' => env('MCP_KIT_SERVER_WEBSITE_URL'),
+        'icons' => null,
     ],
 
     /*

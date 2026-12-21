@@ -20,6 +20,10 @@ middleware, the OAuth block, and the ability names. Every value is env-overridab
 | `MCP_KIT_OAUTH_AUTH_VIEW` | `mcp-kit::authorize` | Consent view (or `false` to keep Passport's default) |
 | `MCP_KIT_OAUTH_LOAD_MIGRATIONS` | `true` | Auto-load Passport's `oauth_*` migrations |
 | `MCP_KIT_OAUTH_OPENID_CONFIG` | `true` | Alias `/.well-known/openid-configuration` to the auth-server metadata |
+| `MCP_KIT_OAUTH_OFFLINE_ACCESS` | `true` | Register the `offline_access` scope on Passport and list it in `scopes_supported` (ChatGPT asks for it to get a refresh token) |
+| `MCP_KIT_SERVER_TITLE` | `null` (= `app.name`) | Server title a connector shows a person |
+| `MCP_KIT_SERVER_DESCRIPTION` | `null` | Server description in the `initialize` response |
+| `MCP_KIT_SERVER_WEBSITE_URL` | `null` (= `app.url`) | Server website in the `initialize` response |
 | `MCP_KIT_TOGGLE_DEFAULT` | `true` | Default runtime-toggle state before it is ever set |
 | `MCP_KIT_TOGGLE_STORE` | `null` | Cache store backing the runtime toggle (null = app default) |
 | `MCP_KIT_TOGGLE_KEY` | `mcp-kit.runtime-enabled` | Cache key the toggle is stored under |
@@ -34,6 +38,17 @@ middleware, the OAuth block, and the ability names. Every value is env-overridab
 > The runtime toggle layers **under** `MCP_KIT_ENABLED` (the deploy-time master switch). Use a shared
 > cache store (redis/database/file, not `array`) so web, queue, and CLI processes agree. Flip it with
 > `php artisan mcp-kit:toggle on|off|status`.
+
+## Server identity
+
+`config('mcp-kit.server')` sets what a connector (Claude, ChatGPT) shows once connected: the `title`,
+`description`, `websiteUrl` and `icons` of `serverInfo`. With `icons` left `null` the kit uses whichever
+of `public/app-icon-512.png` (512x512), `public/apple-touch-icon.png` (180x180) and `public/favicon.svg`
+exist, PNGs first, as absolute `asset()` URLs. Give `icons` a list of
+`['src' => ..., 'mimeType' => ..., 'sizes' => [...]]` to choose them yourself.
+
+Tool titles default to the tool name in words (`tail_logs` shows as "Tail logs"); a `#[Title]` attribute
+on the tool wins.
 
 ## Computed middleware
 

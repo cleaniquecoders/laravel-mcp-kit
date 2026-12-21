@@ -2,6 +2,18 @@
 
 All notable changes to `cleaniquecoders/laravel-mcp-kit` will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- **Server identity from config** (`mcp-kit.server.*`). The `initialize` response now carries a `title` (default `app.name`), optional `description`, `websiteUrl` (default `app.url`) and `icons`, so a connector shows the app's name and logo instead of "mcp-kit" and a blank tile. Icons default to whichever of `public/app-icon-512.png`, `public/apple-touch-icon.png` and `public/favicon.svg` exist, as absolute URLs. New env keys: `MCP_KIT_SERVER_TITLE`, `MCP_KIT_SERVER_DESCRIPTION`, `MCP_KIT_SERVER_WEBSITE_URL`.
+- **Tool titles in words.** `McpKitTool::title()` returns the tool name in words ("Tail logs", "List failed jobs") instead of laravel/mcp's class-name fallback ("Tail Logs Tool"). A `#[Title]` attribute still wins. Tool names are unchanged.
+- **`offline_access` OAuth scope** (`web.oauth.offline_access`, `MCP_KIT_OAUTH_OFFLINE_ACCESS`, default on). With OAuth enabled the kit registers it on Passport next to `mcp:use` and lists both in `scopes_supported` of the authorization-server and protected-resource metadata. ChatGPT asks for it to get a refresh token and was refused with `invalid_scope`.
+
+### Changed
+
+- The OAuth discovery documents list `["mcp:use", "offline_access"]` in `scopes_supported` (was `["mcp:use"]`). Set `MCP_KIT_OAUTH_OFFLINE_ACCESS=false` for the old output. A host that serves its own `/.well-known/oauth-authorization-server` or `/.well-known/oauth-protected-resource` keeps it.
+
 ## 1.3.1 - 2026-12-06
 
 ### Fixed

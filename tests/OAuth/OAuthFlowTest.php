@@ -24,7 +24,7 @@ it('serves the protected-resource discovery metadata', function () {
     $this->getJson('/.well-known/oauth-protected-resource')
         ->assertOk()
         ->assertJsonStructure(['resource', 'authorization_servers', 'scopes_supported'])
-        ->assertJsonPath('scopes_supported', ['mcp:use']);
+        ->assertJsonPath('scopes_supported', ['mcp:use', 'offline_access']);
 });
 
 it('serves the authorization-server discovery metadata', function () {

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\App;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
+use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
 
 /**
@@ -37,6 +38,17 @@ abstract class McpKitTool extends Tool
      * Read it from `config('mcp-kit.abilities.*')` so hosts can remap it.
      */
     abstract protected function ability(): string;
+
+    /**
+     * What an assistant shows a person: the tool name in words ("Tail logs",
+     * "List failed jobs"), not laravel/mcp's class-name fallback ("Tail Logs
+     * Tool"). A #[Title] attribute still wins.
+     */
+    public function title(): string
+    {
+        return $this->resolveAttribute(Title::class)->value
+            ?? (string) preg_replace('/^Ai /', 'AI ', ucfirst(str_replace('_', ' ', $this->name())));
+    }
 
     /**
      * Whether this tool gates on {@see ability()}. A few primitives (whoami,

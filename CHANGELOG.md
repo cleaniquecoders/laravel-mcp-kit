@@ -2,7 +2,7 @@
 
 All notable changes to `cleaniquecoders/laravel-mcp-kit` will be documented in this file.
 
-## Unreleased
+## 1.4.0 - 2026-12-21
 
 ### Added
 

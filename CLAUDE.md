@@ -141,3 +141,12 @@ or extend. Keep it production-quality and high-signal, not minimal-for-its-own-s
 > on. So a host only needs Passport installed, `MCP_KIT_WEB_OAUTH_ENABLED=true`, `migrate`, and
 > `passport:keys` (the last two run by `mcp-kit:install --oauth`). Both auto-wirings are opt-out via
 > `web.oauth.load_migrations` / `web.oauth.authorization_view` for hosts that own those themselves.
+
+> **`scopes_supported` is re-served by the kit.** laravel/mcp's `Registrar` hardcodes `[mcp:use]`, so
+> `routes/ai.php` re-registers the four `/.well-known/oauth-*` routes after `Mcp::oauthRoutes()` (same
+> URI and name, so they replace its routes) with `Support\OAuthMetadata`, adding `offline_access`. Use
+> the route-object scan there, not `Route::has()`: the name index is not refreshed at that point.
+
+> **Tool names stay; titles are words.** `McpKitTool::title()` derives "Tail logs" from `tail_logs`.
+> Never rename an existing kit tool (`whoami`, `tail_logs` ...): every host's prompts and allow-lists
+> use those names.

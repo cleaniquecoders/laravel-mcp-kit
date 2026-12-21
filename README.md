@@ -23,6 +23,9 @@ patterns a production MCP server needs.
 - **Write tools funnel through Action classes** — the agent, web UI, and CLI share one rule set
 - **STDIO** (local) and **Streamable HTTP** (remote) transports
 - **Two HTTP auth methods** — Sanctum personal access tokens *and* OAuth 2.1 (Passport) — on one endpoint
+- **The app's name and logo in the connector** — `serverInfo` carries `app.name`, `app.url` and the
+  app's favicon / apple-touch-icon as absolute URLs, and each tool is titled in words ("Tail logs")
+- **ChatGPT-ready OAuth** — the `offline_access` scope it asks for is registered and advertised
 - **Honest annotations** (`#[IsReadOnly]`) so clients know which tools change state and gate them
 - **A runtime on/off toggle**, a **`mcp-kit:doctor`** wiring check, and **gate-first generators**
   (`mcp-kit:make-tool` / `make-resource` / `make-prompt`)
@@ -41,7 +44,7 @@ live tool registry, all gated on `manage-mcp`. Publish it with `php artisan mcp-
 
 - PHP 8.4+
 - Laravel 11, 12, or 13
-- `laravel/mcp` ^0.8
+- `laravel/mcp` ^0.9 or ^1.1
 
 ## Installation
 

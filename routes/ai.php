@@ -3,6 +3,7 @@
 use CleaniqueCoders\LaravelMcpKit\Http\Controllers\DownloadExportController;
 use CleaniqueCoders\LaravelMcpKit\Servers\TaskServer;
 use CleaniqueCoders\LaravelMcpKit\Support\McpToggle;
+use CleaniqueCoders\LaravelMcpKit\Support\OAuthMetadata;
 use Illuminate\Support\Facades\Route;
 use Laravel\Mcp\Facades\Mcp;
 use Laravel\Passport\Passport;
@@ -56,6 +57,34 @@ if (config('mcp-kit.web.enabled', true)) {
     // connectors (claude.ai) self-register and obtain a token.
     if ($oauth) {
         Mcp::oauthRoutes();
+
+        // Re-serve laravel/mcp's discovery documents with `offline_access` in
+        // scopes_supported (its Registrar hardcodes [mcp:use]). Same URIs and
+        // names, registered after, so they replace its routes. Skipped when
+        // the host serves its own document (laravel/mcp then registers none).
+        if (config('mcp-kit.web.oauth.offline_access', true)) {
+            // Route::has() reads a name index that is not refreshed yet here.
+            $registered = fn (string $name): bool => collect(Route::getRoutes()->getRoutes())
+                ->contains(fn ($route) => $route->getName() === $name);
+
+            if ($registered('mcp.oauth.authorization-server')) {
+                Route::get('/.well-known/oauth-authorization-server', fn () => response()->json(OAuthMetadata::authorizationServer()))
+                    ->name('mcp.oauth.authorization-server');
+            }
+
+            if ($registered('mcp.oauth.protected-resource')) {
+                Route::get('/.well-known/oauth-protected-resource', fn () => response()->json(OAuthMetadata::protectedResource()))
+                    ->name('mcp.oauth.protected-resource');
+            }
+
+            Route::get('/.well-known/oauth-authorization-server/{path}', fn () => response()->json(OAuthMetadata::authorizationServer()))
+                ->where('path', '.*')
+                ->name('mcp.oauth.authorization-server.nested');
+
+            Route::get('/.well-known/oauth-protected-resource/{path}', fn (string $path) => response()->json(OAuthMetadata::protectedResource($path)))
+                ->where('path', '.*')
+                ->name('mcp.oauth.protected-resource.nested');
+        }
 
         // oauthRoutes() registers the two OAuth discovery documents but not
         // OpenID Connect discovery. Some connectors (and laravel/mcp's own

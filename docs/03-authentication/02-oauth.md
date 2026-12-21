@@ -36,7 +36,10 @@ With the flag on, the package does the rest **automatically**:
 - **wires the consent screen** (`mcp-kit::authorize`) — no service-provider edit needed,
 - **aliases `/.well-known/openid-configuration`** to the authorization-server metadata — some
   connectors probe it, and `laravel/mcp` does not register it (toggle with
-  `MCP_KIT_OAUTH_OPENID_CONFIG`).
+  `MCP_KIT_OAUTH_OPENID_CONFIG`),
+- **registers the `offline_access` scope** next to `mcp:use` and lists both in the discovery
+  documents' `scopes_supported`. ChatGPT asks for `offline_access` to get a refresh token; without
+  it Passport refuses the request with `invalid_scope` (toggle with `MCP_KIT_OAUTH_OFFLINE_ACCESS`).
 
 ### 3. Allow the connector's redirect domains
 

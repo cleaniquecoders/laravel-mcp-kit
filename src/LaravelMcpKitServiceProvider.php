@@ -11,6 +11,7 @@ use CleaniqueCoders\LaravelMcpKit\Commands\MakeToolCommand;
 use CleaniqueCoders\LaravelMcpKit\Commands\SeedDemoTasksCommand;
 use CleaniqueCoders\LaravelMcpKit\Commands\ToggleCommand;
 use CleaniqueCoders\LaravelMcpKit\Support\HealthRegistry;
+use CleaniqueCoders\LaravelMcpKit\Support\OAuthMetadata;
 use Laravel\Mcp\Facades\Mcp;
 use Laravel\Passport\Passport;
 use ReflectionClass;
@@ -111,6 +112,13 @@ class LaravelMcpKitServiceProvider extends PackageServiceProvider
 
         if (! class_exists(Passport::class)) {
             return;
+        }
+
+        // ChatGPT (and other connectors) ask for `offline_access` to get a
+        // refresh token. Passport refuses any scope it does not know with
+        // invalid_scope, so register it next to laravel/mcp's `mcp:use`.
+        if (config('mcp-kit.web.oauth.offline_access', true)) {
+            Passport::tokensCan(array_merge(Passport::$scopes, OAuthMetadata::scopeDescriptions()));
         }
 
         if (config('auth.guards.api') === null) {

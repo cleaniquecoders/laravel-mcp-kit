@@ -50,6 +50,8 @@ it('does not refuse an authorize request asking for offline_access', function ()
 });
 
 it('still points a 401 at the protected-resource metadata', function () {
+    Artisan::call('passport:keys', ['--force' => true]);
+
     $header = $this->postJson(route('mcp-kit.tasks'), ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'ping'])
         ->assertUnauthorized()
         ->headers->get('WWW-Authenticate');

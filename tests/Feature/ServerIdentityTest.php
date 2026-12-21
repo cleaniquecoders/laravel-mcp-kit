@@ -1,8 +1,10 @@
 <?php
 
+use CleaniqueCoders\LaravelMcpKit\Tests\Fixtures\HostServer;
 use CleaniqueCoders\LaravelMcpKit\Tests\Fixtures\User;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
+use Laravel\Mcp\Facades\Mcp;
 
 /**
  * What a connector shows a person once connected: the app's name and logo in
@@ -77,6 +79,34 @@ it('takes icons from config, keeping absolute urls as they are', function () {
         ['src' => 'https://cdn.example/logo.png', 'mimeType' => 'image/png', 'sizes' => ['512x512']],
         ['src' => asset('img/logo.svg'), 'mimeType' => 'image/svg+xml'],
     ]);
+});
+
+it('gives an app\'s own server the same identity through the trait', function () {
+    config([
+        'mcp-kit.server.title' => 'Acme',
+        'mcp-kit.server.description' => 'Books for small firms.',
+        'mcp-kit.server.website_url' => 'https://acme.example',
+    ]);
+    Mcp::web('mcp/host', HostServer::class);
+
+    $initialize = fn (): TestResponse => $this->postJson('/mcp/host', [
+        'jsonrpc' => '2.0',
+        'id' => 1,
+        'method' => 'initialize',
+        'params' => ['protocolVersion' => '2025-06-18', 'capabilities' => [], 'clientInfo' => ['name' => 'Claude', 'version' => '1']],
+    ])->assertOk();
+
+    $initialize()
+        ->assertJsonPath('result.serverInfo.name', 'host')
+        ->assertJsonPath('result.serverInfo.version', '2.0.0')
+        ->assertJsonPath('result.serverInfo.title', 'Acme')
+        ->assertJsonPath('result.serverInfo.description', 'Books for small firms.')
+        ->assertJsonPath('result.serverInfo.websiteUrl', 'https://acme.example')
+        ->assertJsonPath('result.serverInfo.icons.0.src', 'https://host.example/own.png');
+
+    config(['mcp-kit.server.icons' => [['src' => 'https://cdn.example/logo.png']]]);
+
+    $initialize()->assertJsonPath('result.serverInfo.icons', [['src' => 'https://cdn.example/logo.png']]);
 });
 
 it('titles each tool with its name in words', function () {

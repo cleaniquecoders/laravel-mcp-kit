@@ -2,6 +2,17 @@
 
 All notable changes to `cleaniquecoders/laravel-mcp-kit` will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- **`Servers\Concerns\HasServerIdentity` trait.** Gives an app's own server class the title, description, website and icons from `mcp-kit.server.*`. Until now only the kit's `TaskServer` had them.
+- `public/android-chrome-512x512.png` is one of the logo files the kit looks for.
+
+### Fixed
+
+- `OfflineAccessTest` creates the Passport keys it needs, so it no longer fails when it runs before the other OAuth tests.
+
 ## 1.4.0 - 2026-12-21
 
 ### Added

@@ -43,9 +43,26 @@ middleware, the OAuth block, and the ability names. Every value is env-overridab
 
 `config('mcp-kit.server')` sets what a connector (Claude, ChatGPT) shows once connected: the `title`,
 `description`, `websiteUrl` and `icons` of `serverInfo`. With `icons` left `null` the kit uses whichever
-of `public/app-icon-512.png` (512x512), `public/apple-touch-icon.png` (180x180) and `public/favicon.svg`
-exist, PNGs first, as absolute `asset()` URLs. Give `icons` a list of
+of `public/app-icon-512.png` (512x512), `public/android-chrome-512x512.png` (512x512),
+`public/apple-touch-icon.png` (180x180) and `public/favicon.svg` exist, PNGs first, as absolute `asset()` URLs. Give `icons` a list of
 `['src' => ..., 'mimeType' => ..., 'sizes' => [...]]` to choose them yourself.
+
+The kit's `TaskServer` uses these settings already. If your app has its own server class, add the trait:
+
+```php
+use CleaniqueCoders\LaravelMcpKit\Servers\Concerns\HasServerIdentity;
+use Laravel\Mcp\Server;
+
+class AcmeServer extends Server
+{
+    use HasServerIdentity;
+}
+```
+
+`#[Icon]` attributes on your server are used before the files in `public/`; icons set in config win over both.
+
+> What a person sees is up to the AI app. As of December 2026 Claude's custom connectors do not appear to
+> read these fields, and take their icon from the favicon Google has saved for the domain.
 
 Tool titles default to the tool name in words (`tail_logs` shows as "Tail logs"); a `#[Title]` attribute
 on the tool wins.

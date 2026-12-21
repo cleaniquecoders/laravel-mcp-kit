@@ -124,11 +124,15 @@ return [
     |   title       => config('app.name')
     |   website_url => config('app.url')
     |   icons       => whichever of public/app-icon-512.png,
+    |                  public/android-chrome-512x512.png,
     |                  public/apple-touch-icon.png and public/favicon.svg
     |                  exist, PNGs first (some hosts cannot draw SVG)
     |
     | Icons may be a list of ['src' => ..., 'mimeType' => ..., 'sizes' => [..]].
     | A relative src becomes an absolute asset() URL, as a host needs.
+    |
+    | Your own server class gets all of this with the
+    | Servers\Concerns\HasServerIdentity trait.
     |
     */
 

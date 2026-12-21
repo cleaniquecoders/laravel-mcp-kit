@@ -48,3 +48,13 @@ it('does not refuse an authorize request asking for offline_access', function ()
         ->assertOk()
         ->assertSee('Authorization Request');
 });
+
+it('still points a 401 at the protected-resource metadata', function () {
+    $header = $this->postJson(route('mcp-kit.tasks'), ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'ping'])
+        ->assertUnauthorized()
+        ->headers->get('WWW-Authenticate');
+
+    expect($header)->toContain('resource_metadata="'.route('mcp.oauth.protected-resource.nested', ['path' => 'mcp/tasks']));
+    $this->getJson(route('mcp.oauth.protected-resource.nested', ['path' => 'mcp/tasks']))
+        ->assertOk()->assertJsonPath('scopes_supported', ['mcp:use', 'offline_access']);
+});
